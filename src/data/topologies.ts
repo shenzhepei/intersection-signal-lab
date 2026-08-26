@@ -3,6 +3,7 @@ import type {
   IntersectionKind,
   IntersectionTopology,
   Movement,
+  PhasePlanDefinition,
   RouteDefinition
 } from '../types/simulation'
 
@@ -23,8 +24,25 @@ const makeRoutes = (
 const makeTopology = (
   kind: IntersectionKind,
   arms: ArmDefinition[],
-  connections: Record<string, Partial<Record<Movement, string[]>>>
-): IntersectionTopology => ({ kind, arms, routes: makeRoutes(connections) })
+  connections: Record<string, Partial<Record<Movement, string[]>>>,
+  phasePlans: PhasePlanDefinition[]
+): IntersectionTopology => ({ kind, arms, routes: makeRoutes(connections), phasePlans })
+
+const protectedApproachPlans = (armIds: string[]): PhasePlanDefinition[] =>
+  armIds.flatMap((entrance) => [
+    {
+      id: `${entrance}-through-right`,
+      kind: 'through-right' as const,
+      timing: 'through' as const,
+      activations: [{ entrance, movements: ['through', 'right'] }]
+    },
+    {
+      id: `${entrance}-left`,
+      kind: 'left' as const,
+      timing: 'left' as const,
+      activations: [{ entrance, movements: ['left'] }]
+    }
+  ])
 
 export const TOPOLOGIES: Record<IntersectionKind, IntersectionTopology> = {
   'three-way': makeTopology(
@@ -38,7 +56,30 @@ export const TOPOLOGIES: Record<IntersectionKind, IntersectionTopology> = {
       A: { left: ['B'], right: ['C'] },
       B: { through: ['C'], right: ['A'] },
       C: { through: ['B'], left: ['A'] }
-    }
+    },
+    [
+      {
+        id: 'B-C-main',
+        kind: 'through-right',
+        timing: 'through',
+        activations: [
+          { entrance: 'B', movements: ['through', 'right'] },
+          { entrance: 'C', movements: ['through'] }
+        ]
+      },
+      {
+        id: 'C-left',
+        kind: 'left',
+        timing: 'left',
+        activations: [{ entrance: 'C', movements: ['left'] }]
+      },
+      {
+        id: 'A-turns',
+        kind: 'turns',
+        timing: 'left',
+        activations: [{ entrance: 'A', movements: ['left', 'right'] }]
+      }
+    ]
   ),
   'four-way': makeTopology(
     'four-way',
@@ -53,7 +94,45 @@ export const TOPOLOGIES: Record<IntersectionKind, IntersectionTopology> = {
       B: { left: ['C'], through: ['D'], right: ['A'] },
       C: { left: ['D'], through: ['A'], right: ['B'] },
       D: { left: ['A'], through: ['B'], right: ['C'] }
-    }
+    },
+    [
+      {
+        id: 'A-C-through-right',
+        kind: 'through-right',
+        timing: 'through',
+        activations: [
+          { entrance: 'A', movements: ['through', 'right'] },
+          { entrance: 'C', movements: ['through', 'right'] }
+        ]
+      },
+      {
+        id: 'A-C-left',
+        kind: 'left',
+        timing: 'left',
+        activations: [
+          { entrance: 'A', movements: ['left'] },
+          { entrance: 'C', movements: ['left'] }
+        ]
+      },
+      {
+        id: 'B-D-through-right',
+        kind: 'through-right',
+        timing: 'through',
+        activations: [
+          { entrance: 'B', movements: ['through', 'right'] },
+          { entrance: 'D', movements: ['through', 'right'] }
+        ]
+      },
+      {
+        id: 'B-D-left',
+        kind: 'left',
+        timing: 'left',
+        activations: [
+          { entrance: 'B', movements: ['left'] },
+          { entrance: 'D', movements: ['left'] }
+        ]
+      }
+    ]
   ),
   'five-way': makeTopology(
     'five-way',
@@ -70,7 +149,8 @@ export const TOPOLOGIES: Record<IntersectionKind, IntersectionTopology> = {
       C: { left: ['D'], through: ['E', 'A'], right: ['B'] },
       D: { left: ['E'], through: ['A', 'B'], right: ['C'] },
       E: { left: ['A'], through: ['B', 'C'], right: ['D'] }
-    }
+    },
+    protectedApproachPlans(['A', 'B', 'C', 'D', 'E'])
   )
 }
 

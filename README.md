@@ -20,7 +20,7 @@ An interactive 2D lab for exploring protected traffic-signal phases at three-, f
 
 **Live application:** [shenzhepei.github.io/intersection-signal-lab](https://shenzhepei.github.io/intersection-signal-lab/)
 
-![Intersection Signal Lab showing a five-way simulation](docs/preview.webp)
+![Intersection Signal Lab showing simultaneous protected left turns from opposing entrances](docs/preview.webp)
 
 ## Features
 
@@ -51,7 +51,7 @@ pnpm build
 
 ## Simulation Model
 
-The simulator uses right-hand traffic and protected, conflict-free teaching phases. One entrance is served at a time: through/right movements run before a protected-left movement, with yellow and all-red clearance intervals between phases. A signal's red countdown represents time until its next green interval.
+The simulator uses right-hand traffic and practical protected teaching phases. Opposing approaches at a four-way intersection run together for through/right traffic and protected left turns. The main road at a three-way intersection is paired where movements are compatible; five-way approaches remain individually protected because the symmetric layout has no true opposing pair. Yellow and all-red clearance intervals separate every phase. A signal's red countdown represents time until its next green interval.
 
 This application is an educational visualization. It is not certified traffic-engineering software and must not be used for field signal timing, regulatory compliance, or safety decisions.
 

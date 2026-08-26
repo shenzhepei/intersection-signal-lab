@@ -12,29 +12,33 @@ import {
 } from './scheduler'
 
 describe('signal scheduler', () => {
-  it('builds through/right before protected-left phases for each entrance', () => {
+  it('pairs opposite four-way entrances for through/right and protected-left phases', () => {
     const phases = buildPhases(getTopology('four-way'), DEFAULT_TIMING)
-    expect(phases).toHaveLength(8)
-    expect(phases.slice(0, 4).map((phase) => phase.id)).toEqual([
-      'A-through-right',
-      'A-left',
-      'B-through-right',
-      'B-left'
+    expect(phases).toHaveLength(4)
+    expect(phases.map((phase) => phase.id)).toEqual([
+      'A-C-through-right',
+      'A-C-left',
+      'B-D-through-right',
+      'B-D-left'
     ])
-    expect(phases[0].movements).toEqual(['through', 'right'])
-    expect(phases[1].movements).toEqual(['left'])
+    expect(phases[0].activations).toEqual([
+      { entrance: 'A', movements: ['through', 'right'] },
+      { entrance: 'C', movements: ['through', 'right'] }
+    ])
+    expect(phases[1].activations.every((activation) => activation.movements[0] === 'left')).toBe(true)
   })
 
-  it('omits unavailable three-way movements', () => {
+  it('uses a paired main-road plan and omits unavailable three-way movements', () => {
     const phases = buildPhases(getTopology('three-way'), DEFAULT_TIMING)
     expect(phases.map((phase) => phase.id)).toEqual([
-      'A-through-right',
-      'A-left',
-      'B-through-right',
-      'C-through-right',
-      'C-left'
+      'B-C-main',
+      'C-left',
+      'A-turns'
     ])
-    expect(phases[0].movements).toEqual(['right'])
+    expect(phases[0].activations).toEqual([
+      { entrance: 'B', movements: ['through', 'right'] },
+      { entrance: 'C', movements: ['through'] }
+    ])
   })
 
   it('adds yellow and all-red intervals after every green phase', () => {
@@ -45,7 +49,7 @@ describe('signal scheduler', () => {
       { phaseIndex: 0, stage: 'yellow', duration: 3 },
       { phaseIndex: 0, stage: 'all-red', duration: 1 }
     ])
-    expect(getCycleDuration(timeline)).toBe(72)
+    expect(getCycleDuration(timeline)).toBe(40)
   })
 
   it('clamps every timing field to its safe range', () => {
@@ -69,6 +73,7 @@ describe('signal scheduler', () => {
     const allRed = getSimulationSnapshot(topology, DEFAULT_TIMING, 15.2)
 
     expect(green.signals.A.through).toEqual({ state: 'green', seconds: 12 })
+    expect(green.signals.C.through).toEqual({ state: 'green', seconds: 12 })
     expect(green.signals.A.left?.state).toBe('red')
     expect(yellow.signals.A.through).toEqual({ state: 'yellow', seconds: 3 })
     expect(allRed.signals.A.through?.state).toBe('red')
@@ -79,6 +84,7 @@ describe('signal scheduler', () => {
     const snapshot = getSimulationSnapshot(getTopology('four-way'), DEFAULT_TIMING, 0)
     expect(snapshot.signals.A.left).toEqual({ state: 'red', seconds: 16 })
     expect(snapshot.signals.B.through).toEqual({ state: 'red', seconds: 28 })
+    expect(snapshot.signals.C.left).toEqual({ state: 'red', seconds: 16 })
   })
 
   it('rounds displayed seconds up and never emits zero', () => {
@@ -90,7 +96,7 @@ describe('signal scheduler', () => {
   it('wraps negative and over-cycle elapsed values', () => {
     const topology = getTopology('three-way')
     const duration = getSimulationSnapshot(topology, DEFAULT_TIMING, 0).cycleDuration
-    expect(getSimulationSnapshot(topology, DEFAULT_TIMING, duration).phase.id).toBe('A-through-right')
+    expect(getSimulationSnapshot(topology, DEFAULT_TIMING, duration).phase.id).toBe('B-C-main')
     expect(getSimulationSnapshot(topology, DEFAULT_TIMING, -1).stage).toBe('all-red')
   })
 
@@ -99,7 +105,7 @@ describe('signal scheduler', () => {
     expect(getNextPhaseElapsed(topology, DEFAULT_TIMING, 2)).toBe(16)
     expect(getNextPhaseElapsed(topology, DEFAULT_TIMING, 13)).toBe(16)
     const next = getSimulationSnapshot(topology, DEFAULT_TIMING, 16)
-    expect(next.phase.id).toBe('A-left')
+    expect(next.phase.id).toBe('A-C-left')
     expect(next.stage).toBe('green')
   })
 

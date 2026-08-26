@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { pointOnArm, routePoint } from '../lib/geometry'
+import { pointOnArm, pointOnLane, routePoint } from '../lib/geometry'
 import { getArmMovements } from '../data/topologies'
 import type {
   CountdownMode,
@@ -57,10 +57,12 @@ export const SimulationCanvas = ({
         {topology.routes.map((route) => {
           const entrance = topology.arms.find((arm) => arm.id === route.entrance)!
           const exit = topology.arms.find((arm) => arm.id === route.exit)!
-          const start = pointOnArm(entrance, 230)
-          const end = pointOnArm(exit, 230)
-          const active = snapshot.phase.entrance === route.entrance &&
-            snapshot.phase.movements.includes(route.movement)
+          const start = pointOnLane(entrance, 230, 'incoming')
+          const end = pointOnLane(exit, 230, 'outgoing')
+          const active = snapshot.phase.activations.some(
+            (activation) => activation.entrance === route.entrance &&
+              activation.movements.includes(route.movement)
+          )
           return (
             <path
               className={active ? 'route-path active' : 'route-path'}
@@ -76,7 +78,7 @@ export const SimulationCanvas = ({
           const hasGreen = movements.some((movement) => snapshot.signals[arm.id][movement]?.state === 'green')
           const count = hasGreen ? 1 : 3
           return queueOffsets.slice(0, count).map((offset, carIndex) => {
-            const position = pointOnArm(arm, 248 + offset)
+            const position = pointOnLane(arm, 248 + offset, 'incoming')
             return (
               <rect
                 className={`vehicle vehicle-${(armIndex + carIndex) % 5}`}
@@ -95,8 +97,10 @@ export const SimulationCanvas = ({
         <g className="moving-vehicles">
           {topology.routes
             .filter((route) =>
-              snapshot.phase.entrance === route.entrance &&
-              snapshot.phase.movements.includes(route.movement)
+              snapshot.phase.activations.some(
+                (activation) => activation.entrance === route.entrance &&
+                  activation.movements.includes(route.movement)
+              )
             )
             .flatMap((route, routeIndex) => {
               const entrance = topology.arms.find((arm) => arm.id === route.entrance)!

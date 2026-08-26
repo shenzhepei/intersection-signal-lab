@@ -21,4 +21,20 @@ describe('intersection topologies', () => {
     expect(topology.routes.every((route) => route.entrance !== route.exit)).toBe(true)
     expect(new Set(topology.routes.map((route) => route.id)).size).toBe(topology.routes.length)
   })
+
+  it('defines everyday paired phases for four-way intersections', () => {
+    const plans = getTopology('four-way').phasePlans
+    expect(plans).toHaveLength(4)
+    expect(plans[0].activations.map((activation) => activation.entrance)).toEqual(['A', 'C'])
+    expect(plans[1].activations).toEqual([
+      { entrance: 'A', movements: ['left'] },
+      { entrance: 'C', movements: ['left'] }
+    ])
+  })
+
+  it('pairs the three-way main road while protecting the side road', () => {
+    const plans = getTopology('three-way').phasePlans
+    expect(plans.map((plan) => plan.id)).toEqual(['B-C-main', 'C-left', 'A-turns'])
+    expect(plans[0].activations.map((activation) => activation.entrance)).toEqual(['B', 'C'])
+  })
 })

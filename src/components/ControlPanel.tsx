@@ -42,15 +42,18 @@ export const ControlPanel = ({
   snapshot
 }: ControlPanelProps) => {
   const { t } = useTranslation()
-  const phaseType = snapshot.phase.movements.includes('left') ? 'left' : 'through-right'
+  const entranceIds = snapshot.phase.activations.map((activation) => activation.entrance)
+  const entranceLabel = entranceIds.length > 1
+    ? t('phase.entrances', { ids: entranceIds.join(' + ') })
+    : t('phase.entrance', { id: entranceIds[0] })
 
   return (
     <aside className="control-panel">
       <section className="phase-summary" aria-live="polite">
         <div>
           <span className="section-kicker">{t('phase.heading')}</span>
-          <strong>{t('phase.entrance', { id: snapshot.phase.entrance })}</strong>
-          <span>{t(`phase.${phaseType}`)} · {t(`phase.${snapshot.stage}`)}</span>
+          <strong>{entranceLabel}</strong>
+          <span>{t(`phase.${snapshot.phase.kind}`)} · {t(`phase.${snapshot.stage}`)}</span>
         </div>
         <div className={`phase-timer ${snapshot.stage}`}>
           {Math.max(1, Math.ceil(snapshot.stageRemaining))}

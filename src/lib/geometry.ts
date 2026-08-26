@@ -13,6 +13,21 @@ export const pointOnArm = (arm: ArmDefinition, radius: number): Point => {
   }
 }
 
+export const pointOnLane = (
+  arm: ArmDefinition,
+  radius: number,
+  direction: 'incoming' | 'outgoing',
+  laneOffset = 24
+): Point => {
+  const radians = (arm.angle * Math.PI) / 180
+  const radial = pointOnArm(arm, radius)
+  const side = direction === 'incoming' ? -1 : 1
+  return {
+    x: radial.x + Math.cos(radians) * laneOffset * side,
+    y: radial.y + Math.sin(radians) * laneOffset * side
+  }
+}
+
 export const quadraticPoint = (start: Point, control: Point, end: Point, progress: number): Point => {
   const p = Math.max(0, Math.min(1, progress))
   const inverse = 1 - p
@@ -26,4 +41,9 @@ export const routePoint = (
   entrance: ArmDefinition,
   exit: ArmDefinition,
   progress: number
-): Point => quadraticPoint(pointOnArm(entrance, 230), { x: 400, y: 400 }, pointOnArm(exit, 230), progress)
+): Point => quadraticPoint(
+  pointOnLane(entrance, 230, 'incoming'),
+  { x: 400, y: 400 },
+  pointOnLane(exit, 230, 'outgoing'),
+  progress
+)

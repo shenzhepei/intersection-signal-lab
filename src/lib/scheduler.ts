@@ -37,31 +37,18 @@ export const clampTiming = (timing: TimingConfig): TimingConfig =>
 export const buildPhases = (
   topology: IntersectionTopology,
   timing: TimingConfig
-): PhaseDefinition[] =>
-  topology.arms.flatMap((arm) => {
-    const available = getArmMovements(topology, arm.id)
-    const throughRight = (['through', 'right'] as Movement[]).filter((movement) =>
-      available.includes(movement)
+): PhaseDefinition[] => topology.phasePlans.map((plan) => ({
+  ...plan,
+  activations: plan.activations.map((activation) => ({
+    ...activation,
+    movements: activation.movements.filter((movement) =>
+      getArmMovements(topology, activation.entrance).includes(movement)
     )
-    const phases: PhaseDefinition[] = []
-    if (throughRight.length > 0) {
-      phases.push({
-        id: `${arm.id}-through-right`,
-        entrance: arm.id,
-        movements: throughRight,
-        greenSeconds: timing.throughGreenSeconds
-      })
-    }
-    if (available.includes('left')) {
-      phases.push({
-        id: `${arm.id}-left`,
-        entrance: arm.id,
-        movements: ['left'],
-        greenSeconds: timing.leftGreenSeconds
-      })
-    }
-    return phases
-  })
+  })).filter((activation) => activation.movements.length > 0),
+  greenSeconds: plan.timing === 'through'
+    ? timing.throughGreenSeconds
+    : timing.leftGreenSeconds
+}))
 
 export const buildTimeline = (
   phases: PhaseDefinition[],
@@ -100,7 +87,9 @@ const isMovementActive = (
   phase: PhaseDefinition,
   entrance: string,
   movement: Movement
-): boolean => phase.entrance === entrance && phase.movements.includes(movement)
+): boolean => phase.activations.some(
+  (activation) => activation.entrance === entrance && activation.movements.includes(movement)
+)
 
 const getLampState = (
   active: boolean,

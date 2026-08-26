@@ -3,6 +3,7 @@ export type Movement = 'left' | 'through' | 'right'
 export type LampState = 'red' | 'yellow' | 'green'
 export type CountdownMode = 'always' | 'last-ten' | 'hidden'
 export type PhaseStage = 'green' | 'yellow' | 'all-red'
+export type PhaseKind = 'through-right' | 'left' | 'turns'
 export type PlaybackSpeed = 0.5 | 1 | 2
 
 export interface TimingConfig {
@@ -28,12 +29,22 @@ export interface IntersectionTopology {
   kind: IntersectionKind
   arms: ArmDefinition[]
   routes: RouteDefinition[]
+  phasePlans: PhasePlanDefinition[]
 }
 
-export interface PhaseDefinition {
-  id: string
+export interface PhaseActivation {
   entrance: string
   movements: Movement[]
+}
+
+export interface PhasePlanDefinition {
+  id: string
+  kind: PhaseKind
+  timing: 'through' | 'left'
+  activations: PhaseActivation[]
+}
+
+export interface PhaseDefinition extends PhasePlanDefinition {
   greenSeconds: number
 }
 

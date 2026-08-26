@@ -30,10 +30,12 @@ export const resources = {
         heading: 'Current phase',
         'through-right': 'Through + right',
         left: 'Protected left',
+        turns: 'Protected turns',
         green: 'Go',
         yellow: 'Clear',
         'all-red': 'All red',
         entrance: 'Entrance {{id}}',
+        entrances: 'Entrances {{ids}}',
         remaining: '{{seconds}}s remaining'
       },
       controls: {
@@ -100,10 +102,12 @@ export const resources = {
         heading: '当前相位',
         'through-right': '直行 + 右转',
         left: '保护左转',
+        turns: '支路保护转向',
         green: '放行',
         yellow: '清空',
         'all-red': '全红',
         entrance: '{{id}} 入口',
+        entrances: '{{ids}} 入口',
         remaining: '剩余 {{seconds}} 秒'
       },
       controls: {
