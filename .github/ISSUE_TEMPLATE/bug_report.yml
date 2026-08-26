@@ -1,0 +1,49 @@
+name: Bug report
+description: Report one reproducible problem in Intersection Signal Lab.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping improve the project. Remove passwords, tokens, and private data before submitting.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What happened, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: List the smallest sequence that reproduces the problem.
+      placeholder: |
+        1. Select ...
+        2. Change ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: dropdown
+    id: intersection
+    attributes:
+      label: Intersection type
+      options:
+        - 3-way
+        - 4-way
+        - 5-way
+        - Not applicable
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: Chrome 140 on macOS 26
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add screenshots or other non-sensitive details that help reproduce this one issue.
